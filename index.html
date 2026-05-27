@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat Story Full Upgrade</title>  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card {
+      width: 360px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      overflow: hidden;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      border: none;
+      background: black;
+      color: white;
+      cursor: pointer;
+      margin-top: 10px;
+      border-radius: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    .hidden { display: none; }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 99;
+    }
+
+    .toast {
+      background: #fff3cd;
+      border: 1px solid #ffeeba;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      width: 210px;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: 0.3s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* CHAT */
+    .chat {
+      display: flex;
+      flex-direction: column;
+      height: 430px;
+    }
+
+    .header {
+      padding: 10px;
+      background: #000;
+      color: white;
+      font-size: 13px;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      background: #f9f9f9;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .msg {
+      margin: 6px 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      max-width: 80%;
+      font-size: 13px;
+      word-wrap: break-word;
+    }
+
+    .you {
+      background: #d1e7dd;
+      align-self: flex-end;
+    }
+
+    .dia {
+      background: #e2e3e5;
+      align-self: flex-start;
+    }
+
+    .typing {
+      font-size: 12px;
+      font-style: italic;
+      opacity: 0.6;
+      margin: 6px 0;
+    }
+
+    .read {
+      font-size: 11px;
+      opacity: 0.5;
+      text-align: right;
+      margin-top: -4px;
+      margin-bottom: 6px;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 5px;
+      padding: 10px;
+      border-top: 1px solid #ddd;
+    }
+
+    .input-area input {
+      flex: 1;
+      margin: 0;
+    }
+
+    .input-area button {
+      width: 80px;
+      margin: 0;
+    }
+  </style></head>
+<body><!-- TOAST NOTIF --><div class="toast-container">
+  <div id="t1" class="toast">📩 pesan masuk...</div>
+  <div id="t2" class="toast">1 pesan belum dibaca</div>
+  <div id="t3" class="toast">ketuk untuk membuka chat</div>
+</div><!-- STEP 1 --><div class="card" id="step1">
+  <div style="padding:15px;">
+    <h3>haii</h3>
+    <button onclick="next1()">next</button>
+  </div>
+</div><!-- STEP 2 --><div class="card hidden" id="step2">
+  <div style="padding:15px;">
+    <p>kamu lagi apa?</p>
+    <input id="jawaban" placeholder="jawab..." />
+    <button onclick="next2()">next</button>
+  </div>
+</div><!-- CHAT --><div class="card hidden" id="chat">
+  <div class="chat">
+    <div class="header">kontak: ??? (tidak aktif / diblok?)</div><div class="messages" id="messages">
+  <div class="msg dia">kamu lagi apa?</div>
+</div>
+
+<div class="input-area">
+  <input id="reply" placeholder="balas pesan..." />
+  <button onclick="sendReply()">kirim</button>
+</div>
+
+  </div>
+</div><script>
+let userAnswer = "";
+
+function sound() {
+  try {
+    let ctx = new AudioContext();
+    let o = ctx.createOscillator();
+    o.type = "sine";
+    o.frequency.value = 700;
+    o.connect(ctx.destination);
+    o.start();
+    setTimeout(()=>o.stop(), 120);
+  } catch(e) {}
+}
+
+function toast(id, t) {
+  setTimeout(()=>{
+    document.getElementById(id).classList.add('show');
+    sound();
+  }, t);
+}
+
+function scrollDown() {
+  let msg = document.getElementById('messages');
+  msg.scrollTop = msg.scrollHeight;
+}
+
+function typing(cb, delay=1200) {
+  let msg = document.getElementById('messages');
+  let t = document.createElement('div');
+  t.className = 'typing';
+  t.id = 'typing';
+  t.innerText = 'sedang mengetik...';
+  msg.appendChild(t);
+  scrollDown();
+
+  setTimeout(()=>{
+    t.remove();
+    cb();
+    sound();
+  }, delay);
+}
+
+function next1() {
+  document.getElementById('step1').classList.add('hidden');
+  document.getElementById('step2').classList.remove('hidden');
+}
+
+function next2() {
+  userAnswer = document.getElementById('jawaban').value;
+
+  document.getElementById('step2').classList.add('hidden');
+  document.getElementById('chat').classList.remove('hidden');
+
+  let msg = document.getElementById('messages');
+
+  msg.innerHTML += `<div class='msg you'>${userAnswer}</div>`;
+  msg.innerHTML += `<div class='read'>✓ terkirim</div>`;
+
+  // RESPONSE AI (branching ringan)
+  let mood = "netral";
+  if(userAnswer.toLowerCase().includes("marah")) mood = "marah";
+  if(userAnswer.toLowerCase().includes("sedih")) mood = "sedih";
+
+  setTimeout(()=>{
+    typing(()=>{
+      msg.innerHTML += `<div class='msg dia'>haii, aku pengen kita ngobrol baik-baik dulu ya, aku cuma mau semuanya selesai dengan tenang</div>`;
+      scrollDown();
+    });
+  }, 900);
+
+  setTimeout(()=>{
+    typing(()=>{
+      msg.innerHTML += `<div class='msg dia'>aku ngerasa ini perlu diselesain pelan-pelan biar gak keulang lagi</div>`;
+      scrollDown();
+    });
+  }, 2500);
+
+  setTimeout(()=>{
+    typing(()=>{
+      let extra = "aku cuma mau kita sama-sama lebih dewasa ya";
+
+      if(mood === "sedih") extra = "aku ngerti kamu lagi sedih, tapi aku harap kita tetap bisa ngobrol baik-baik";
+      if(mood === "marah") extra = "aku ngerti kamu lagi emosi, tapi kita gak boleh saling nyakitin ya";
+
+      msg.innerHTML += `<div class='msg dia'>${extra}</div>`;
+      msg.innerHTML += `<div class='read'>✓✓ dibaca</div>`;
+      scrollDown();
+    });
+  }, 4200);
+}
+
+function sendReply() {
+  let input = document.getElementById('reply');
+  let msg = document.getElementById('messages');
+
+  if(input.value.trim() === '') return;
+
+  msg.innerHTML += `<div class='msg you'>${input.value}</div>`;
+  msg.innerHTML += `<div class='read'>✓ terkirim</div>`;
+
+  input.value = "";
+  scrollDown();
+}
+
+// TOAST START
+toast('t1', 300);
+toast('t2', 1200);
+toast('t3', 2000);
+</script></body>
+</html>
