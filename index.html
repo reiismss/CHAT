@@ -146,7 +146,7 @@
   </style></head>
 <body><!-- TOAST NOTIF --><div class="toast-container">
   <div id="t1" class="toast">📩 pesan masuk...</div>
-  <div id="t2" class="toast">1 pesan belum dibaca</div>
+  <div id="t2" class="toast">3 pesan belum dibaca</div>
   <div id="t3" class="toast">ketuk untuk membuka chat</div>
 </div><!-- STEP 1 --><div class="card" id="step1">
   <div style="padding:15px;">
@@ -237,21 +237,21 @@ function next2() {
 
   setTimeout(()=>{
     typing(()=>{
-      msg.innerHTML += `<div class='msg dia'>haii, aku pengen kita ngobrol baik-baik dulu ya, aku cuma mau semuanya selesai dengan tenang</div>`;
+      msg.innerHTML += `<div class='msg dia'>haii, aku pengen kita ngobrol baik-baik dulu ya, aku cuma mau semuanya selesai dengan tenang.aku emang cenderung tegas kalau soal selesaiin masalah. bukan berarti aku galak, tapi aku mau semuanya selesai dengan cepat, and obviously tenang</div>`;
       scrollDown();
     });
   }, 900);
 
   setTimeout(()=>{
     typing(()=>{
-      msg.innerHTML += `<div class='msg dia'>aku ngerasa ini perlu diselesain pelan-pelan biar gak keulang lagi</div>`;
+      msg.innerHTML += `<div class='msg dia'>aku ngerasa ini perlu diselesain pelan-pelan biar gak keulang lagi.mmasalah kita emang banyak. tapi kalau sudah di selesaiin cuma tetep ke ulang itu rasanya percuma</div>`;
       scrollDown();
     });
   }, 2500);
 
   setTimeout(()=>{
     typing(()=>{
-      let extra = "aku cuma mau kita sama-sama lebih dewasa ya";
+      let extra = "aku cuma mau kita sama-sama lebih dewasa ya buat selesaiin masalahnya. kita sama-sama open minded.";
 
       if(mood === "sedih") extra = "aku ngerti kamu lagi sedih, tapi aku harap kita tetap bisa ngobrol baik-baik";
       if(mood === "marah") extra = "aku ngerti kamu lagi emosi, tapi kita gak boleh saling nyakitin ya";
